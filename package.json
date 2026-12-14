@@ -1,0 +1,17 @@
+{
+  "name": "brd-buddy",
+  "version": "1.0.0",
+  "description": "AI-assisted BRD review: evaluate a BRD, fill the gaps through an interview, and generate an improved version.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}
