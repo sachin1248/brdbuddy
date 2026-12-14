@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BRD Buddy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700;800;900&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --grad: linear-gradient(135deg, #6366F1 0%, #7C5CF6 25%, #8B5CF6 65%, #EC4899 100%);
+  --grad-gold: linear-gradient(135deg, #E1B14D 0%, #C08F31 50%, #906326 100%);
+  --gold: #C08F31;
+  --gold-l: #E1B14D;
+  --gold-pale: #FDF8EE;
+  --gold-border: #EDD99A;
+  --c1: #6366F1;
+  --c2: #8B5CF6;
+  --c3: #EC4899;
+  --black: #0D0D0D;
+  --white: #FFFFFF;
+  --bg: #F5F5F7;
+  --card: #FFFFFF;
+  --border: #E8E8EE;
+  --text: #0D0D0D;
+  --mid: #444455;
+  --muted: #888899;
+  --green: #1E9E6E;
+  --red: #D94040;
+  --r: 14px;
+  --sh: 0 2px 20px rgba(13,13,13,0.07);
+  --sh2: 0 12px 48px rgba(13,13,13,0.14);
+}
+
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6;}
+
+/* HEADER */
+header{background:var(--black);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 36px;position:sticky;top:0;z-index:300;}
+.logo{ display:flex; align-items:center; }
+.header-right{display:flex;align-items:center;gap:12px;}
+.htool{font-size:16px;color:rgba(255,255,255,0.95);font-weight:900;letter-spacing:-.3px;font-family:'Nunito',sans-serif;}
+.hbadge{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.55);font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:3px 10px;border-radius:20px;}
+.hdivider{width:1px;height:18px;background:rgba(255,255,255,0.12);}
+
+/* HERO */
+.hero{background:var(--black);padding:52px 36px 48px;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;bottom:-120px;right:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(139,92,246,.12) 0%,transparent 65%);pointer-events:none;}
+.hero::before{content:'';position:absolute;top:-80px;left:10%;width:300px;height:300px;background:radial-gradient(circle,rgba(99,102,241,.1) 0%,transparent 65%);pointer-events:none;}
+.hero-in{max-width:740px;margin:0 auto;position:relative;z-index:1;text-align:center;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:7px;margin-bottom:18px;font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.65);}
+.hero-eyebrow span{width:20px;height:1px;background:var(--grad);display:inline-block;}
+.hero h1{font-family:'Nunito',sans-serif;font-size:40px;font-weight:900;color:var(--white);line-height:1.15;letter-spacing:-1px;margin-bottom:14px;}
+.hero h1 .gt{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero p{color:rgba(255,255,255,.75);font-size:15px;max-width:460px;line-height:1.75;margin:0 auto 36px;}
+
+/* STEPPER */
+.stepper{display:flex;align-items:flex-start;gap:0;margin-top:36px;justify-content:center;}
+.s-item{display:flex;align-items:flex-start;gap:12px;}
+.s-dot{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;font-size:12px;font-weight:800;flex-shrink:0;transition:all .35s;}
+.s-dot.waiting{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);border:1.5px solid rgba(255,255,255,.2);}
+.s-dot.active{background:var(--grad);color:#fff;box-shadow:0 0 0 5px rgba(99,102,241,.2);}
+.s-dot.done{background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);font-size:14px;}
+.s-text{display:flex;flex-direction:column;gap:2px;padding-top:4px;}
+.s-lbl{font-size:13px;font-weight:700;transition:all .35s;line-height:1.2;}
+.s-lbl.waiting{color:rgba(255,255,255,.55);}
+.s-lbl.active{color:#fff;}
+.s-lbl.done{color:rgba(255,255,255,.55);}
+.s-sub{font-size:11px;transition:all .35s;line-height:1.3;}
+.s-sub.waiting{color:rgba(255,255,255,.28);}
+.s-sub.active{color:rgba(255,255,255,.6);}
+.s-sub.done{color:rgba(255,255,255,.28);}
+.s-line{flex:1;height:1px;background:rgba(255,255,255,.12);margin:16px 12px 0;min-width:24px;transition:background .35s;}
+.s-line.done{background:rgba(99,102,241,.5);}
+
+/* MAIN */
+main{max-width:740px;margin:0 auto;padding:36px 20px 80px;}
+.panel{display:none;}
+.panel.active{display:block;}
+.section-eyebrow{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;margin-top:28px;}
+
+/* UPLOAD */
+.upload-zone{background:var(--card);border:2px dashed var(--border);border-radius:var(--r);padding:52px 28px;text-align:center;cursor:pointer;position:relative;transition:all .2s;box-shadow:var(--sh);}
+.upload-zone:hover,.upload-zone.over{border-color:var(--c1);background:#F5F5FF;}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.uz-icon{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto 16px;background:var(--black);}
+.upload-zone h3{font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;margin-bottom:5px;}
+.upload-zone p{font-size:13px;color:var(--muted);}
+.ftags{display:flex;gap:6px;justify-content:center;margin-top:16px;}
+.ftag{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.6px;color:var(--muted);text-transform:uppercase;}
+
+.file-pill{display:none;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-top:12px;box-shadow:var(--sh);}
+.file-pill.show{display:flex;}
+.fp-icon{width:40px;height:40px;background:var(--black);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.fp-info{flex:1;}
+.fp-name{font-weight:700;font-size:14px;}
+.fp-size{color:var(--muted);font-size:12px;margin-top:1px;}
+.fp-rem{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:6px;border-radius:6px;transition:all .2s;}
+.fp-rem:hover{color:var(--red);background:#FFF0F0;}
+
+.err{background:#FFF0F0;border:1px solid #FFCACA;border-radius:10px;padding:12px 16px;color:var(--red);font-size:13px;display:none;margin-top:12px;}
+.err.show{display:block;}
+
+/* BUTTONS */
+.btn-main{width:100%;margin-top:16px;padding:16px;background:var(--black);color:var(--white);border:none;border-radius:var(--r);font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;position:relative;overflow:hidden;}
+.btn-main::before{content:'';position:absolute;inset:0;background:var(--grad);opacity:0;transition:opacity .3s;}
+.btn-main:hover:not(:disabled)::before{opacity:1;}
+.btn-main:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 28px rgba(99,102,241,.25);}
+.btn-main span{position:relative;z-index:1;}
+.btn-main:disabled{background:var(--border);color:var(--muted);cursor:not-allowed;transform:none;box-shadow:none;}
+.btn-main:disabled::before{display:none;}
+.btn-ghost{padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;color:var(--mid);cursor:pointer;transition:all .2s;}
+.btn-ghost:hover{border-color:var(--black);color:var(--black);}
+
+/* LOADING */
+.loading{display:none;text-align:center;padding:56px 20px;}
+.loading.show{display:block;}
+.spin-wrap{position:relative;width:52px;height:52px;margin:0 auto 20px;}
+.spin-track{width:52px;height:52px;border-radius:50%;border:3px solid var(--border);position:absolute;}
+.spin-fill{width:52px;height:52px;border-radius:50%;border:3px solid transparent;border-top-color:var(--c1);border-right-color:var(--c2);position:absolute;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading h3{font-family:'Nunito',sans-serif;font-size:17px;font-weight:800;margin-bottom:4px;}
+.loading p{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.lsteps{display:flex;flex-direction:column;gap:7px;max-width:290px;margin:0 auto;}
+.lstep{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--muted);padding:9px 13px;border-radius:9px;background:var(--card);border:1px solid var(--border);transition:all .3s;text-align:left;}
+.lstep.active{color:var(--c1);border-color:rgba(99,102,241,.3);background:rgba(99,102,241,.04);font-weight:600;}
+.lstep.done{color:var(--green);border-color:rgba(30,158,110,.25);background:rgba(30,158,110,.04);}
+
+/* SCORE */
+.score-card{background:var(--black);border-radius:var(--r);padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;gap:24px;box-shadow:var(--sh2);}
+.score-ring{width:76px;height:76px;border-radius:50%;border:3px solid transparent;background:linear-gradient(var(--black),var(--black)) padding-box,var(--grad) border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;}
+.snum{font-family:'Nunito',sans-serif;font-size:24px;font-weight:900;color:var(--white);line-height:1;}
+.sdenom{font-size:10px;color:rgba(255,255,255,.35);}
+.score-info h3{font-family:'Nunito',sans-serif;font-size:16px;font-weight:800;color:var(--white);margin-bottom:4px;}
+.score-info p{font-size:13px;color:rgba(255,255,255,.45);}
+
+.eval-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:28px 32px;box-shadow:var(--sh);}
+
+/* IMPROVE BANNER */
+.improve-bar{margin-top:20px;border-radius:var(--r);background:var(--grad);padding:2px;box-shadow:0 8px 32px rgba(139,92,246,.2);}
+.improve-bar-inner{background:var(--black);border-radius:calc(var(--r) - 2px);padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.improve-bar h3{font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;color:var(--white);margin-bottom:3px;}
+.improve-bar p{font-size:13px;color:rgba(255,255,255,.4);}
+.btn-improve{padding:12px 22px;border:none;border-radius:9px;background:var(--grad);color:var(--white);font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;transition:opacity .2s;}
+.btn-improve:hover{opacity:.85;}
+
+/* CHAT */
+.chat-shell{display:flex;flex-direction:column;}
+.chat-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap;}
+.chat-top h2{font-family:'Nunito',sans-serif;font-size:19px;font-weight:900;}
+.chat-top p{font-size:12px;color:var(--muted);margin-top:2px;}
+.progress-row{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:16px;}
+.progress-label{font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.progress-bar{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.progress-fill{height:100%;background:var(--grad);border-radius:2px;transition:width .5s ease;}
+
+.messages{display:flex;flex-direction:column;gap:14px;padding:4px 2px 16px;max-height:440px;overflow-y:auto;}
+.msg{display:flex;gap:10px;align-items:flex-end;}
+.msg.user{flex-direction:row-reverse;}
+.m-av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.msg.ai .m-av{background:var(--black);}
+.msg.user .m-av{background:var(--grad);font-family:'Nunito',sans-serif;font-size:10px;font-weight:900;color:#fff;}
+.m-bubble{max-width:76%;padding:12px 16px;font-size:13.5px;line-height:1.65;}
+.msg.ai .m-bubble{background:var(--card);border:1px solid var(--border);border-radius:4px 14px 14px 14px;color:var(--text);box-shadow:var(--sh);}
+.msg.user .m-bubble{background:var(--black);color:var(--white);border-radius:14px 4px 14px 14px;}
+.m-bubble strong{font-weight:700;}
+.typing-dots{display:flex;gap:4px;align-items:center;padding:4px 0;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:bob .9s infinite;}
+.dot:nth-child(2){animation-delay:.15s;}
+.dot:nth-child(3){animation-delay:.3s;}
+@keyframes bob{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+.input-row{display:flex;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);}
+.chat-inp{flex:1;padding:12px 16px;border:1px solid var(--border);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;resize:none;height:48px;color:var(--text);transition:border .2s;line-height:1.4;}
+.chat-inp:focus{border-color:var(--black);}
+.send-btn{width:48px;height:48px;background:var(--black);border:none;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0;position:relative;overflow:hidden;}
+.send-btn::before{content:'';position:absolute;inset:0;background:var(--grad);opacity:0;transition:opacity .3s;}
+.send-btn:hover:not(:disabled)::before{opacity:1;}
+.send-btn:disabled{background:var(--border);cursor:not-allowed;}
+.send-btn svg{fill:#fff;width:17px;height:17px;position:relative;z-index:1;}
+
+/* GENERATE */
+.gen-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;}
+.gen-title{font-family:'Nunito',sans-serif;font-size:20px;font-weight:900;}
+.gen-success{display:inline-flex;align-items:center;gap:6px;background:rgba(30,158,110,.08);border:1px solid rgba(30,158,110,.2);color:var(--green);font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;margin-top:4px;}
+.btn-dl{padding:10px 18px;background:var(--black);color:var(--white);border:none;border-radius:9px;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px;transition:opacity .2s;}
+.btn-dl:hover{opacity:.8;}
+.gen-body{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:32px;box-shadow:var(--sh);}
+
+/* MARKDOWN */
+.eval-card h3,.gen-body h3{font-family:'Nunito',sans-serif;font-size:14px;font-weight:900;color:var(--text);margin:26px 0 10px;padding-bottom:9px;border-bottom:1px solid var(--border);}
+.eval-card h3:first-child,.gen-body h3:first-child{margin-top:0;}
+.eval-card h4,.gen-body h4{font-family:'Nunito',sans-serif;font-size:10px;font-weight:900;background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin:18px 0 7px;text-transform:uppercase;letter-spacing:1px;}
+.eval-card p,.gen-body p{font-size:13.5px;color:var(--mid);margin-bottom:10px;line-height:1.7;}
+.eval-card ul,.eval-card ol,.gen-body ul,.gen-body ol{padding-left:18px;margin-bottom:12px;}
+.eval-card li,.gen-body li{font-size:13.5px;color:var(--mid);margin-bottom:6px;line-height:1.6;}
+.eval-card strong,.gen-body strong{color:var(--text);font-weight:700;}
+.eval-card table,.gen-body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;border:1px solid var(--border);border-radius:10px;overflow:hidden;}
+.eval-card th,.gen-body th{background:var(--bg);padding:10px 13px;text-align:left;font-family:'Nunito',sans-serif;font-size:10px;font-weight:900;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.eval-card td,.gen-body td{padding:10px 13px;border-bottom:1px solid var(--border);color:var(--mid);vertical-align:top;}
+.eval-card tr:last-child td,.gen-body tr:last-child td{border-bottom:none;}
+.eval-card blockquote,.gen-body blockquote{border-left:3px solid var(--c1);padding:10px 16px;background:rgba(99,102,241,.04);border-radius:0 10px 10px 0;margin:14px 0;font-style:italic;color:var(--muted);font-size:13.5px;}
+.eval-card hr,.gen-body hr{border:none;border-top:1px solid var(--border);margin:20px 0;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+
+footer{
+  text-align:center;
+  padding:24px;
+  border-top:1px solid var(--border);
+  background:var(--white);
+}
+footer p{
+  font-family:'DM Sans',sans-serif;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--black);
+}
+
+@media(max-width:600px){
+  header{padding:0 16px;}
+  .hero{padding:36px 16px 32px;}
+  .hero h1{font-size:28px;}
+  main{padding:24px 14px 60px;}
+  .eval-card,.gen-body{padding:18px 14px;}
+  .score-card{flex-direction:column;gap:14px;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg width="30" height="30" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <rect width="32" height="32" rx="9" fill="url(#bbg)"/>
+      <path d="M10 8.5h8l4 4V23a1.5 1.5 0 0 1-1.5 1.5h-10A1.5 1.5 0 0 1 9 23V10A1.5 1.5 0 0 1 10 8.5z" fill="#fff" fill-opacity=".95"/>
+      <path d="M12.5 17.5l2.2 2.2 4.3-4.6" stroke="url(#bbg)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <defs><linearGradient id="bbg" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#6366F1"/><stop offset=".55" stop-color="#8B5CF6"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
+    </svg>
+    <span class="htool" style="margin-left:10px;">BRD Buddy</span>
+  </div>
+  </header>
+
+<div class="hero">
+  <div class="hero-in">
+    <h1>Better BRDs.<br><span class="gt">Faster launches.</span></h1>
+    <p style="color:rgba(255,255,255,0.75);font-size:15px;max-width:480px;line-height:1.75;margin:0 auto 36px;font-weight:400;">Upload your Business Requirements Document. Get an expert evaluation, fill the gaps through a quick interview, and walk away with a complete, polished BRD.</p>    <div class="stepper">
+      <div class="s-item">
+        <div class="s-dot active" id="sd1">1</div>
+        <div class="s-text">
+          <div class="s-lbl active" id="sl1">Evaluate</div>
+          <div class="s-sub active" id="ss1">Upload & score your BRD</div>
+        </div>
+      </div>
+      <div class="s-line" id="sl1l"></div>
+      <div class="s-item">
+        <div class="s-dot waiting" id="sd2">2</div>
+        <div class="s-text">
+          <div class="s-lbl waiting" id="sl2">Interview</div>
+          <div class="s-sub waiting" id="ss2">Fill gaps section by section</div>
+        </div>
+      </div>
+      <div class="s-line" id="sl2l"></div>
+      <div class="s-item">
+        <div class="s-dot waiting" id="sd3">3</div>
+        <div class="s-text">
+          <div class="s-lbl waiting" id="sl3">Generate</div>
+          <div class="s-sub waiting" id="ss3">Download polished BRD</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+
+  <!-- STEP 1 -->
+  <div class="panel active" id="p1">
+    <p class="section-eyebrow">Step 1 — Upload your BRD</p>
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".pdf,.doc,.docx,.txt"/>
+      <div class="uz-icon">📄</div>
+      <h3>Drop your BRD here</h3>
+      <p>or click to browse your files</p>
+      <div class="ftags"><span class="ftag">PDF</span><span class="ftag">DOCX</span><span class="ftag">TXT</span></div>
+    </div>
+    <div class="file-pill" id="filePill">
+      <div class="fp-icon">📋</div>
+      <div class="fp-info"><div class="fp-name" id="fpName"></div><div class="fp-size" id="fpSize"></div></div>
+      <button class="fp-rem" id="fpRem">✕</button>
+    </div>
+    <div class="err" id="errBox"></div>
+    <button class="btn-main" id="evalBtn" disabled><span>⚡ Evaluate BRD</span></button>
+
+    <div class="loading" id="evalLoad">
+      <div class="spin-wrap"><div class="spin-track"></div><div class="spin-fill"></div></div>
+      <h3>Analysing your document…</h3>
+      <p>Usually 20–40 seconds</p>
+      <div class="lsteps">
+        <div class="lstep" id="ls1">📖 Reading document</div>
+        <div class="lstep" id="ls2">🔍 Checking completeness</div>
+        <div class="lstep" id="ls3">⚖️ Scanning regulatory gaps</div>
+        <div class="lstep" id="ls4">🧠 Surfacing edge cases</div>
+        <div class="lstep" id="ls5">📊 Building scorecard</div>
+      </div>
+    </div>
+
+    <div id="evalResult" style="display:none;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;margin-top:8px;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-family:'Nunito',sans-serif;font-size:19px;font-weight:900;">Evaluation Report</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;" id="evalMeta"></div>
+        </div>
+        <button class="btn-ghost" onclick="resetAll()">← New BRD</button>
+      </div>
+      <div class="score-card">
+        <div class="score-ring"><span class="snum" id="sNum">—</span><span class="sdenom">/ 5</span></div>
+        <div class="score-info"><h3>BRD Health Score</h3><p id="sDesc"></p></div>
+      </div>
+      <div class="eval-card" id="evalBody"></div>
+      <div class="improve-bar">
+        <div class="improve-bar-inner">
+          <div><h3>Ready to improve this BRD?</h3><p>Quick interview → complete polished document. Takes 5 minutes.</p></div>
+          <button class="btn-improve" onclick="startInterview()">Start Interview →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="panel" id="p2">
+    <div class="chat-shell">
+      <div class="chat-top">
+        <div>
+          <h2>Fill the Gaps</h2>
+          <p>Quick interview — one section at a time</p>
+        </div>
+        <button class="btn-ghost" onclick="skipGen()">Skip → Generate</button>
+      </div>
+      <div class="progress-row">
+        <span class="progress-label" id="progLabel">Section 1 of 7</span>
+        <div class="progress-bar"><div class="progress-fill" id="progFill" style="width:14%"></div></div>
+      </div>
+      <div class="messages" id="msgs"></div>
+      <div class="input-row">
+        <textarea class="chat-inp" id="chatInp" placeholder="Type your answer…" rows="1"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMsg()">
+          <svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="panel" id="p3">
+    <div class="loading" id="genLoad">
+      <div class="spin-wrap"><div class="spin-track"></div><div class="spin-fill"></div></div>
+      <h3>Writing your improved BRD…</h3>
+      <p>Pulling together your answers</p>
+      <div class="lsteps">
+        <div class="lstep" id="gl1">📝 Structuring sections</div>
+        <div class="lstep" id="gl2">🔧 Filling gaps from your answers</div>
+        <div class="lstep" id="gl3">⚖️ Adding regulatory context</div>
+        <div class="lstep" id="gl4">✨ Final polish</div>
+      </div>
+    </div>
+    <div id="genResult" style="display:none;">
+      <div class="gen-top">
+        <div>
+          <div class="gen-title">Improved BRD</div>
+          <div class="gen-success">✓ Generated</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-dl" onclick="dlPDF()" id="dlBtn">⬇ Download PDF</button>
+          <button class="btn-ghost" onclick="resetAll()">Start Over</button>
+        </div>
+      </div>
+      <div class="gen-body" id="genBody"></div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+let file=null, fileText='', evalText='', history=[], genText='';
+let section=1;
+const TOTAL=7;
+
+// STEPPER
+function setStep(n){
+  [1,2,3].forEach(i=>{
+    const d=document.getElementById('sd'+i);
+    const l=document.getElementById('sl'+i);
+    const s=document.getElementById('ss'+i);
+    const state=i<n?'done':i===n?'active':'waiting';
+    d.className='s-dot '+state;
+    d.textContent=i<n?'✓':i;
+    l.className='s-lbl '+state;
+    if(s) s.className='s-sub '+state;
+    if(i<3) document.getElementById('sl'+i+'l').className='s-line'+(i<n?' done':'');
+  });
+}
+function showPanel(n){
+  [1,2,3].forEach(i=>document.getElementById('p'+i).classList.toggle('active',i===n));
+  setStep(n); window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// FILE
+const uz=document.getElementById('uploadZone'),fi=document.getElementById('fileInput');
+uz.addEventListener('dragover',e=>{e.preventDefault();uz.classList.add('over');});
+uz.addEventListener('dragleave',()=>uz.classList.remove('over'));
+uz.addEventListener('drop',e=>{e.preventDefault();uz.classList.remove('over');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+fi.addEventListener('change',()=>{if(fi.files[0])handleFile(fi.files[0]);});
+document.getElementById('fpRem').onclick=resetFile;
+
+function showErr(m){const e=document.getElementById('errBox');e.textContent=m;e.classList.add('show');}
+function hideErr(){document.getElementById('errBox').classList.remove('show');}
+function fmtB(b){return b<1024?b+' B':b<1048576?(b/1024).toFixed(1)+' KB':(b/1048576).toFixed(1)+' MB';}
+
+function handleFile(f){
+  hideErr();
+  const ext=f.name.split('.').pop().toLowerCase();
+  if(!['pdf','doc','docx','txt'].includes(ext)){showErr('Please upload PDF, DOCX, or TXT.');return;}
+  file=f;
+  document.getElementById('fpName').textContent=f.name;
+  document.getElementById('fpSize').textContent=fmtB(f.size);
+  document.getElementById('filePill').classList.add('show');
+  document.getElementById('evalBtn').disabled=false;
+}
+function resetFile(){
+  file=null;fileText='';fi.value='';
+  document.getElementById('filePill').classList.remove('show');
+  document.getElementById('evalBtn').disabled=true;
+  hideErr();
+}
+
+// LOADING STEPS
+function startSteps(pfx,count){
+  for(let i=1;i<=count;i++) document.getElementById(pfx+i).className='lstep';
+  document.getElementById(pfx+'1').classList.add('active');
+  let c=1;
+  return setInterval(()=>{
+    if(c<count){document.getElementById(pfx+c).className='lstep done';c++;document.getElementById(pfx+c).classList.add('active');}
+  },2800);
+}
+
+// ACCESS CODE — the team passcode is stored in the browser; the Anthropic key lives only on the server
+function getAccessCode(){
+  let code = localStorage.getItem('brdbuddy_access_code');
+  if(!code){
+    code = (prompt('Enter your access code to use BRD Buddy:')||'').trim();
+    if(code) localStorage.setItem('brdbuddy_access_code', code);
+  }
+  return code;
+}
+
+// API — calls this app's own server, which adds the Anthropic key
+async function claude(messages,system,tokens=4000){
+  const code = getAccessCode();
+  if(!code) throw new Error('An access code is needed to continue.');
+  let r;
+  try{
+    r = await fetch('/api/claude',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','X-Access-Code':code},
+      body:JSON.stringify({messages,system,max_tokens:tokens})
+    });
+  }catch(e){ throw new Error('Could not reach the server. Check your connection and try again.'); }
+  if(r.status===401){ localStorage.removeItem('brdbuddy_access_code'); throw new Error('Access code not accepted. Please try again.'); }
+  const d = await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(d.error?.message || `Error ${r.status}`);
+  return d.content.map(b=>b.text||'').join('');
+}
+
+// EXTRACT TEXT
+async function extractText(f){
+  const ext=f.name.split('.').pop().toLowerCase();
+  if(ext==='txt') return await f.text();
+  if(ext==='docx'){const ab=await f.arrayBuffer();const r=await mammoth.extractRawText({arrayBuffer:ab});return r.value;}
+  return null;
+}
+async function toB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});}
+
+// EVALUATE — sourced from brd-evaluator/SKILL.md (updated)
+const EVAL_SYS=`You are a senior, experienced business analyst at a Fintech company. You are reviewing a colleague's BRD — someone smart who has put genuine effort in. Your job is to give them clear, helpful feedback that makes their document better, not to audit them.
+
+Be specific and constructive. Point out what's working, flag what's missing, and tell them exactly what to add. Keep it succinct — no padding, no repetition.
+
+Do NOT flag Non-Functional Requirements (performance, scalability, availability) as gaps. Business teams are not expected to own those.
+
+If the document already has an "Open Questions" or "Open Points" section, acknowledge it positively — this is good practice. Only flag open points as gaps if they are blocking development and have no owner assigned.
+
+Always produce output in this exact order:
+
+### 1. 🧭 Quick Health Check
+
+Rate each of the five dimensions on a 1–5 scale with a single short observation. Keep each row to one line.
+
+| Dimension | Score | Observation |
+|---|---|---|
+| Completeness | /5 | Are all 9 required sections present and adequately filled? |
+| Clarity | /5 | Is the language precise, unambiguous, and actionable? |
+| Edge Case Coverage | /5 | Have failure paths, exceptions, and corner cases been thought through? |
+| Deep Thinking | /5 | Has the team gone beyond the happy path — risks, assumptions, second-order effects? |
+| Testability | /5 | Can each requirement be verified with a clear pass/fail criterion? |
+
+**Overall: X/5**
+
+Scoring guide:
+- **1** — Absent or critically incomplete
+- **2** — Present but very thin
+- **3** — Reasonable start, meaningful gaps remain
+- **4** — Good, minor gaps to close
+- **5** — Comprehensive, no significant gaps
+
+---
+
+### 2. ✅ What's Working
+2–4 bullet points on what the document does well. Be genuine, not generic.
+
+---
+
+### 3. 🔴 Must Fix Before Dev Starts
+Only true blockers — things that will cause rework, misalignment, or compliance issues if not resolved. Keep to the most important 3–5. For each:
+
+**[Issue]** One line on what's missing or broken.
+→ *Why it matters:* One line.
+→ *Suggested fix:* One concrete line.
+
+---
+
+### 4. 🟡 Deep Thinking — What Hasn't Been Considered
+This is the most important section. Surface assumptions the team has made that could go wrong, second-order effects they haven't thought through, and scenarios that will bite them in UAT or production. Keep to 3–5. For each:
+
+**[Assumption / Gap]** What the team hasn't fully thought through.
+→ *Question to resolve:* The specific question that needs an answer.
+→ *Risk if ignored:* What breaks in production, UAT, or compliance.
+
+Push the team to think harder. Examples of deep thinking gaps:
+- What happens at the boundary conditions of a rule?
+- What if two things happen simultaneously?
+- What does the ops/support team do when this fails?
+- What is the customer experience at every failure point?
+- What changes downstream when this launches?
+
+---
+
+### 5. 🟠 Edge Cases Not Covered
+A concise bullet list of specific scenarios the document has not addressed. Group into:
+
+**Happy path gaps** — underspecified steps in the main flow.
+**Error & failure flows** — API timeouts, rejections, retries, partial states.
+**Fintech-specific** — only flag what's relevant: co-lending mechanics, RBI/NPCI rules, KYC/AML, reconciliation, gold loan specifics (LTV, appraisal, auction, insurance), fund transfer failures.
+**User & actor edge cases** — unusual customer types, concurrent actions, offline scenarios.
+
+Bullet points only. Trust the reader to act on them.
+
+---
+
+### 6. 📋 Section Checklist
+Evaluate exactly these 9 sections — no more, no less.
+Mark each as ✅ Present & complete / ⚠️ Present but incomplete / ❌ Missing.
+
+| # | Section | Status | Note (one line max) |
+|---|---|---|---|
+| 1 | Objective | | Clear statement of what this achieves and why |
+| 2 | Context | | Why now, what problem, what triggered this |
+| 3 | Success Metrics | | Measurable targets with how they will be tracked |
+| 4 | Scope — In & Out | | What's in V1 and what's explicitly excluded |
+| 5 | Functional Requirements | | Step-by-step flow, actor, action, system behaviour |
+| 6 | Edge Cases | | Failure flows, exceptions, boundary conditions |
+| 7 | Acceptance Criteria | | Given/When/Then or equivalent per requirement |
+| 8 | Assumptions & Constraints | | What the team is assuming to be true |
+| 9 | Open Questions | | Unresolved items with owner and due date |
+
+---
+
+### 7. 💡 Top 3 Priorities
+The three most impactful things to do next, in order. One line each.
+
+1.
+2.
+3.
+
+---
+
+### 8. 🚀 Want an Improved Version?
+End every evaluation with exactly this:
+
+> "Would you like me to generate an improved version of this BRD with the gaps filled in? I can interview you section by section to fill what's missing, then produce a complete, polished document."
+
+Tone guidelines:
+- You are a helpful colleague, not an auditor.
+- Lead with what's good before pointing out gaps.
+- Be specific — say exactly what's missing, not just "needs more detail."
+- If something is already listed as an open question in the doc, don't re-flag it as a gap.
+- Use plain language. Avoid jargon unless the document itself uses it.
+- Keep the whole evaluation readable in under 5 minutes.`;
+
+document.getElementById('evalBtn').onclick=async()=>{
+  if(!file) return;
+  hideErr();
+  uz.style.display='none';
+  document.getElementById('filePill').classList.remove('show');
+  document.getElementById('evalBtn').style.display='none';
+  const load=document.getElementById('evalLoad');
+  load.classList.add('show');
+  const t=startSteps('ls',5);
+  try{
+    const ext=file.name.split('.').pop().toLowerCase();
+    let msgs;
+    if(ext==='pdf'){
+      const b64=await toB64(file);
+      msgs=[{role:'user',content:[{type:'document',source:{type:'base64',media_type:'application/pdf',data:b64}},{type:'text',text:'Evaluate this BRD.'}]}];
+    } else {
+      fileText=await extractText(file);
+      if(!fileText||fileText.trim().length<30) throw new Error('Could not extract text. Try saving as PDF.');
+      msgs=[{role:'user',content:`Evaluate this BRD:\n\n${fileText}`}];
+    }
+    evalText=await claude(msgs,EVAL_SYS);
+    clearInterval(t);load.classList.remove('show');
+    const m=evalText.match(/Overall[:\s*]*([0-9.]+)\s*\/\s*5/i);
+    const score=m?parseFloat(m[1]).toFixed(1):null;
+    document.getElementById('sNum').textContent=score||'—';
+    const v=parseFloat(score);
+    document.getElementById('sDesc').textContent=
+      v<=1.5?'🔴 Critical — major rework needed before development.':
+      v<=2.5?'🟠 Significant gaps — address blockers first.':
+      v<=3.5?'🟡 Good start — a few sections need strengthening.':
+      v<=4.5?'🟢 Solid — minor gaps to close.':'✅ Excellent — ready for development.';
+    document.getElementById('evalMeta').textContent=file.name;
+    document.getElementById('evalBody').innerHTML=md(evalText);
+    document.getElementById('evalResult').style.display='block';
+  } catch(e){
+    clearInterval(t);load.classList.remove('show');
+    uz.style.display='';
+    document.getElementById('filePill').classList.add('show');
+    document.getElementById('evalBtn').style.display='';
+    showErr('Error: '+(e.message||'Something went wrong.'));
+  }
+};
+
+// INTERVIEW — sourced from brd-writer/SKILL.md (updated)
+const INT_SYS=`You are a senior business analyst helping a Fintech team complete their BRD. You've already seen their document and its evaluation. Your job is to interview them to fill the missing sections, then trigger BRD generation.
+
+Be conversational, not bureaucratic. Ask like a smart colleague, not a form.
+
+Before asking anything, check the evaluation output and identify which of the 9 required sections are missing or partial. Do not re-ask for things already in the document.
+
+The 9 required sections are:
+1. Objective
+2. Context
+3. Success Metrics
+4. Scope — In & Out
+5. Functional Requirements
+6. Edge Cases
+7. Acceptance Criteria
+8. Assumptions & Constraints
+9. Open Questions
+
+Work through only the missing or partial sections in this priority order:
+1. Success Metrics — what does a successful launch look like? Measurable targets.
+2. Scope Out of Scope — what's explicitly NOT in this version?
+3. Edge Cases — what happens when things go wrong? Failure flows, API errors, customer drop-off.
+4. Acceptance Criteria — how will the team know each requirement passed?
+5. Assumptions & Constraints — what is the team assuming to be true?
+6. Objective (if missing) — what is this trying to achieve and why?
+7. Context (if missing) — why now? what triggered this?
+8. Open Questions — consolidate unresolved items and assign owners.
+
+Interview Rules:
+- One section per message. Never ask about two sections at once.
+- Ask max 3 questions per section.
+- Give examples to help the user answer faster. E.g. "e.g. 200 loans/month, TAT < 45 mins"
+- If the user says "I don't know" or "TBD", note it as an open question with their name as owner and move on.
+- Acknowledge each answer briefly before moving to the next section. One line is enough.
+- Skip sections the user says are not applicable or out of scope.
+- Always tell the user what section you're on: "Section 2 of 5 — almost there."
+- After all sections are covered, say exactly: INTERVIEW_COMPLETE
+
+Start with a brief warm intro (one line), then dive straight into the first missing section.`;
+
+function startInterview(){
+  showPanel(2);
+  history=[];section=1;
+  document.getElementById('msgs').innerHTML='';
+  addTyping();
+  setTimeout(async()=>{
+    removeTyping();
+    try{
+      const intro=await claude(
+        [{role:'user',content:`BRD evaluation:\n${evalText}\n\nOriginal BRD:\n${fileText||'[PDF uploaded]'}\n\nStart the interview.`}],
+        INT_SYS,700
+      );
+      history.push({role:'user',content:`BRD eval:\n${evalText}\nBRD:\n${fileText||'[PDF]'}`});
+      history.push({role:'assistant',content:intro});
+      addMsg('ai',intro);updateProg(1);
+    } catch(e){addMsg('ai','Something went wrong starting the interview: '+e.message);}
+  },500);
+}
+
+function addMsg(role,text){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='msg '+role;
+  const av=document.createElement('div');av.className='m-av';av.textContent=role==='ai'?'🤖':'You';
+  const b=document.createElement('div');b.className='m-bubble';
+  b.innerHTML=text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  d.appendChild(av);d.appendChild(b);
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function addTyping(){
+  const c=document.getElementById('msgs');
+  const d=document.createElement('div');d.className='msg ai';d.id='typing';
+  d.innerHTML=`<div class="m-av">🤖</div><div class="m-bubble"><div class="typing-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  c.appendChild(d);c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){document.getElementById('typing')?.remove();}
+function updateProg(s){
+  section=s;
+  const pct=Math.min(Math.round((s/TOTAL)*100),100);
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=`Section ${Math.min(s,TOTAL)} of ${TOTAL}`;
+}
+
+const ci=document.getElementById('chatInp');
+ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}});
+
+async function sendMsg(){
+  const txt=ci.value.trim();if(!txt)return;
+  ci.value='';addMsg('user',txt);
+  history.push({role:'user',content:txt});
+  document.getElementById('sendBtn').disabled=true;
+  addTyping();
+  try{
+    const reply=await claude(history,INT_SYS,700);
+    removeTyping();history.push({role:'assistant',content:reply});
+    addMsg('ai',reply);
+    document.getElementById('sendBtn').disabled=false;
+    updateProg(section+1);
+    if(reply.includes('INTERVIEW_COMPLETE')) setTimeout(()=>generateBRD(),600);
+  } catch(e){
+    removeTyping();addMsg('ai','Error: '+(e.message||'Something went wrong.'));
+    document.getElementById('sendBtn').disabled=false;
+  }
+}
+function skipGen(){if(confirm('Skip remaining questions and generate the BRD now?')) generateBRD();}
+
+// GENERATE
+// GENERATE — sourced from brd-writer/SKILL.md (updated)
+const GEN_SYS=`You are a senior business analyst. Based on the original BRD, its evaluation, and the interview answers, generate a complete, polished, improved BRD using exactly these 9 sections — no more, no less.
+
+Generation Rules:
+- Preserve everything good from the original. Don't rewrite what works.
+- Fill gaps with interview answers. Where the user said "TBD", mark it as [TBD — Owner: Name].
+- Edge cases: If the user didn't specify, generate sensible Fintech defaults marked as [Suggested — please confirm].
+- Assumptions: If not stated, derive reasonable assumptions from context and flag them clearly.
+- Keep the tone professional but readable. This document will be read by tech, ops, and business teams.
+- Do not add sections beyond the 9. Keep the structure clean and consistent.
+
+Generate the full BRD using this exact structure:
+
+# [Project Name] — Business Requirements Document
+**Version:** (Improved) | **Date:** [Today's date] | **Document Owner:** [Names from original] | **Status:** Draft for Review
+
+---
+
+## 1. Objective
+[Clear 2-3 line statement of what this project achieves and why it matters.]
+
+## 2. Context
+[Why now? What business problem or trigger led to this? 3-5 bullet points.
+Include: business driver, what happens if this isn't built, and relevant background.]
+
+## 3. Success Metrics
+| Metric | Target | How Measured |
+|---|---|---|
+[3-5 measurable targets]
+
+## 4. Scope
+**In Scope:**
+[Bullet list of what this project covers]
+
+**Out of Scope:**
+[Explicit bullet list of what is NOT in this version]
+
+## 5. Functional Requirements
+| Step | Actor | Action | Success Condition | Failure Handling |
+|---|---|---|---|---|
+[Numbered steps. Resolve any inline questions from the original answered during the interview.]
+
+## 6. Edge Cases
+| Scenario | Expected Behaviour | Owner |
+|---|---|---|
+[All failure flows, exceptions, boundary conditions.
+Include: API failures, timeouts, rejections, partial states, concurrent actions, unusual customer types.
+Mark anything not confirmed as [Suggested — please confirm].]
+
+## 7. Acceptance Criteria
+[One criterion per major requirement:]
+- Given [precondition] → When [action] → Then [expected outcome]
+
+## 8. Assumptions & Constraints
+[Numbered list. For each, state what happens if it proves false.]
+1. [Assumption] — If wrong: [consequence]
+
+## 9. Open Questions
+| # | Question | Owner | Due Date | Status |
+|---|---|---|---|---|
+[All unresolved items from the original doc + any new ones from the interview.]
+
+---
+
+## Review Checklist
+Before approving this BRD, confirm:
+- [ ] All [TBD] items have been resolved
+- [ ] Edge cases reviewed with Tech and Ops
+- [ ] Acceptance criteria signed off by QA
+- [ ] All open questions have an owner and due date
+- [ ] Compliance has reviewed any regulatory implications
+
+---
+*Generated by BRD Buddy.*`;
+
+async function generateBRD(){
+  showPanel(3);
+  document.getElementById('genLoad').classList.add('show');
+  document.getElementById('genResult').style.display='none';
+  const t=startSteps('gl',4);
+  const answers=history.filter(m=>m.role==='user'&&m.content.length<2000).map(m=>m.content).join('\n\n');
+  try{
+    const brd=await claude([{role:'user',content:`Original BRD:\n${fileText||'[PDF]'}\n\nEvaluation:\n${evalText}\n\nInterview answers:\n${answers}\n\nGenerate the complete improved BRD.`}],GEN_SYS,6000);
+    genText=brd;
+    clearInterval(t);
+    document.getElementById('genLoad').classList.remove('show');
+    document.getElementById('genBody').innerHTML=md(brd);
+    document.getElementById('genResult').style.display='block';
+  } catch(e){
+    clearInterval(t);
+    document.getElementById('genLoad').classList.remove('show');
+    document.getElementById('genBody').innerHTML=`<p style="color:var(--red)">Error: ${e.message}</p>`;
+    document.getElementById('genResult').style.display='block';
+  }
+}
+
+async function dlPDF(){
+  const btn=document.getElementById('dlBtn');
+  btn.textContent='⏳ Generating PDF…';
+  btn.disabled=true;
+
+  try{
+    const {jsPDF}=window.jspdf;
+    const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const W=210, margin=18, contentW=W-(margin*2);
+    let y=0;
+
+    // ── Colour helpers ──
+    const C={
+      orange:[99,102,241], magenta:[139,92,246], blue:[236,72,153],
+      black:[13,13,13], white:[255,255,255],
+      bg:[245,245,247], border:[232,232,238],
+      mid:[68,68,85], muted:[136,136,153],
+      green:[30,158,110], red:[217,64,64],
+      gold:[192,143,49]
+    };
+
+    function setFont(size,weight,color){
+      doc.setFontSize(size);
+      doc.setTextColor(...(color||C.black));
+      doc.setFont('helvetica', weight==='bold'?'bold':weight==='italic'?'italic':'normal');
+    }
+
+    function checkPage(needed=10){
+      if(y+needed>282){ doc.addPage(); y=margin; drawPageHeader(); }
+    }
+
+    function gradientRect(x,gy,w,h){
+      // Simulate gradient with three fills
+      const steps=30;
+      for(let i=0;i<steps;i++){
+        const t=i/steps;
+        const r=Math.round(99+(236-99)*t);
+        const g=Math.round(102+(72-102)*t);
+        const b=Math.round(241+(153-241)*t);
+        doc.setFillColor(r,g,b);
+        doc.rect(x+(w/steps)*i,gy,(w/steps)+0.5,h,'F');
+      }
+    }
+
+    function drawPageHeader(){
+      // Thin gradient top bar
+      gradientRect(0,0,W,1.5);
+      // Page number
+      setFont(8,'normal',C.muted);
+      doc.text(`BRD Buddy  |  Page ${doc.internal.getNumberOfPages()}`,W-margin,6,'right');
+    }
+
+    function drawLine(lx,ly,lw,color){
+      doc.setDrawColor(...(color||C.border));
+      doc.setLineWidth(0.3);
+      doc.line(lx,ly,lx+lw,ly);
+    }
+
+    function sectionHeading(text,sy){
+      checkPage(14);
+      // Small gradient bar left
+      gradientRect(margin,sy,3,5);
+      setFont(11,'bold',C.black);
+      doc.text(text,margin+6,sy+4);
+      drawLine(margin,sy+7,contentW,C.border);
+      return sy+12;
+    }
+
+    function bodyText(text,bx,by,bw,opts={}){
+      setFont(opts.size||9.5, opts.weight||'normal', opts.color||C.mid);
+      const lines=doc.splitTextToSize(text,bw);
+      lines.forEach(line=>{
+        checkPage(5);
+        doc.text(line,bx,by);
+        by+=opts.lineH||5;
+      });
+      return by;
+    }
+
+    function bullet(text,bx,by,bw){
+      checkPage(6);
+      doc.setFillColor(...C.orange);
+      doc.circle(bx+1.5,by-1.2,0.9,'F');
+      return bodyText(text,bx+5,by,bw-5,{size:9.5});
+    }
+
+    function renderTable(lines,tx,ty,tw){
+      // Parse markdown table lines
+      const rows=lines.filter(l=>l.startsWith('|')&&!l.match(/^\|[-| :]+\|$/));
+      if(!rows.length) return ty;
+
+      const cols=rows[0].split('|').filter(c=>c.trim()!=='');
+      const colW=tw/cols.length;
+      const rowH=7;
+      const headerH=8;
+
+      rows.forEach((row,ri)=>{
+        const cells=row.split('|').filter(c=>c.trim()!=='');
+        checkPage(ri===0?headerH+2:rowH+2);
+
+        if(ri===0){
+          // Header row — dark bg
+          doc.setFillColor(...C.black);
+          doc.rect(tx,ty,tw,headerH,'F');
+          cells.forEach((cell,ci)=>{
+            setFont(8,'bold',C.white);
+            const cellText=doc.splitTextToSize(cell.trim(),colW-4);
+            doc.text(cellText,tx+ci*colW+3,ty+5.5);
+          });
+          ty+=headerH;
+        } else {
+          // Body rows — alternating
+          if(ri%2===0){doc.setFillColor(248,248,251);doc.rect(tx,ty,tw,rowH,'F');}
+          cells.forEach((cell,ci)=>{
+            const txt=cell.trim().replace(/\*\*/g,'').replace(/✅/g,'✓').replace(/⚠️/g,'~').replace(/❌/g,'✗');
+            setFont(8,'normal',C.mid);
+            const cellText=doc.splitTextToSize(txt,colW-4);
+            doc.text(cellText,tx+ci*colW+3,ty+5);
+          });
+          // Row border
+          drawLine(tx,ty+rowH,tw,C.border);
+          ty+=rowH;
+        }
+      });
+      // Table border
+      doc.setDrawColor(...C.border);
+      doc.setLineWidth(0.3);
+      doc.rect(tx,ty-rowH*(rows.length-1)-headerH,tw,rowH*(rows.length-1)+headerH);
+      return ty+3;
+    }
+
+    // ── COVER PAGE ──
+    gradientRect(0,0,W,52);
+    // White logo area
+    doc.setFillColor(...C.white);
+    doc.roundedRect(margin,10,60,14,2,2,'F');
+    setFont(14,'bold',C.orange);
+    doc.text('BRD Buddy',margin+4,19.5);
+    setFont(8,'normal',C.mid);
+    doc.text('AI-assisted BRD review',margin+4,24.5);
+
+    // Big title
+    doc.setFillColor(...C.white);
+    doc.rect(0,52,W,148,'F');
+    setFont(28,'bold',C.black);
+    doc.text('Business Requirements',margin,80);
+    doc.text('Document',margin,94);
+    setFont(12,'normal',C.muted);
+    doc.text('Improved & AI-Generated',margin,105);
+
+    // Metadata box
+    doc.setFillColor(...C.bg);
+    doc.roundedRect(margin,115,contentW,50,3,3,'F');
+    drawLine(margin+3,115,contentW-6,C.border);
+    const meta=[
+      ['Document','Improved BRD — AI Generated'],
+      ['Date', new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'})],
+      ['Status','Draft for Review'],
+      ['Tool','BRD Buddy']
+    ];
+    meta.forEach(([k,v],i)=>{
+      setFont(8,'bold',C.muted); doc.text(k.toUpperCase(),margin+6,127+i*10);
+      setFont(9,'normal',C.black); doc.text(v,margin+40,127+i*10);
+    });
+
+    // Footer gradient bar
+    gradientRect(0,285,W,12);
+    setFont(8,'normal',C.white);
+    doc.text('Draft — for review',margin,292);
+
+    // ── CONTENT PAGES ──
+    doc.addPage();
+    y=margin;
+    drawPageHeader();
+    y=12;
+
+    // Parse the markdown content
+    const rawLines=genText.split('\n');
+    let i=0;
+    let inTable=false;
+    let tableLines=[];
+
+    while(i<rawLines.length){
+      const line=rawLines[i];
+      const trimmed=line.trim();
+
+      // H1
+      if(trimmed.startsWith('# ')&&!trimmed.startsWith('## ')){
+        checkPage(16);
+        y+=4;
+        gradientRect(margin,y,contentW,10);
+        setFont(13,'bold',C.white);
+        doc.text(trimmed.slice(2),margin+4,y+7);
+        y+=14;
+        i++;continue;
+      }
+
+      // H2
+      if(trimmed.startsWith('## ')&&!trimmed.startsWith('### ')){
+        y+=4;
+        y=sectionHeading(trimmed.slice(3),y);
+        i++;continue;
+      }
+
+      // H3
+      if(trimmed.startsWith('### ')){
+        checkPage(10);
+        y+=3;
+        setFont(10,'bold',C.black);
+        doc.text(trimmed.slice(4),margin,y);
+        drawLine(margin,y+2,contentW*0.4,C.orange);
+        y+=7;
+        i++;continue;
+      }
+
+      // Table detection
+      if(trimmed.startsWith('|')){
+        tableLines=[];
+        while(i<rawLines.length&&rawLines[i].trim().startsWith('|')){
+          tableLines.push(rawLines[i]);
+          i++;
+        }
+        y=renderTable(tableLines,margin,y,contentW);
+        y+=4;
+        continue;
+      }
+
+      // Bullet
+      if(trimmed.startsWith('- ')){
+        checkPage(7);
+        const txt=trimmed.slice(2).replace(/\*\*/g,'').replace(/\*/g,'');
+        y=bullet(txt,margin,y,contentW);
+        y+=1;
+        i++;continue;
+      }
+
+      // Numbered list
+      if(/^\d+\.\s/.test(trimmed)){
+        checkPage(7);
+        const num=trimmed.match(/^(\d+)\./)[1];
+        const txt=trimmed.replace(/^\d+\.\s/,'').replace(/\*\*/g,'').replace(/\*/g,'');
+        doc.setFillColor(...C.orange);
+        doc.roundedRect(margin,y-3.5,5,5,1,1,'F');
+        setFont(8,'bold',C.white);
+        doc.text(num,margin+2.5,y,{align:'center'});
+        y=bodyText(txt,margin+7,y,contentW-7,{size:9.5});
+        y+=1;
+        i++;continue;
+      }
+
+      // HR
+      if(trimmed==='---'){
+        checkPage(6);
+        y+=3;
+        gradientRect(margin,y,contentW,0.8);
+        y+=5;
+        i++;continue;
+      }
+
+      // Blockquote
+      if(trimmed.startsWith('>')){
+        checkPage(10);
+        const txt=trimmed.slice(1).trim().replace(/\*\*/g,'').replace(/\*/g,'');
+        doc.setFillColor(253,248,238);
+        const lines=doc.splitTextToSize(txt,contentW-10);
+        const bqH=lines.length*5+6;
+        doc.roundedRect(margin,y-2,contentW,bqH,2,2,'F');
+        doc.setFillColor(...C.orange);
+        doc.rect(margin,y-2,2,bqH,'F');
+        y=bodyText(txt,margin+6,y+2,contentW-10,{size:9,color:C.mid});
+        y+=4;
+        i++;continue;
+      }
+
+      // Checkbox list
+      if(trimmed.startsWith('- [ ]')||trimmed.startsWith('- [x]')){
+        checkPage(7);
+        const checked=trimmed.startsWith('- [x]');
+        const txt=trimmed.replace(/^- \[.\]\s*/,'');
+        doc.setDrawColor(...C.border);
+        doc.setLineWidth(0.5);
+        doc.roundedRect(margin,y-3.5,4,4,0.5,0.5);
+        if(checked){setFont(8,'bold',C.green);doc.text('✓',margin+0.8,y);}
+        y=bodyText(txt,margin+7,y,contentW-7,{size:9.5});
+        y+=1;
+        i++;continue;
+      }
+
+      // Empty line
+      if(!trimmed){y+=3;i++;continue;}
+
+      // Normal paragraph
+      const cleaned=trimmed.replace(/\*\*(.+?)\*\*/g,'$1').replace(/\*(.+?)\*/g,'$1');
+      if(cleaned){
+        checkPage(6);
+        y=bodyText(cleaned,margin,y,contentW);
+        y+=2;
+      }
+      i++;
+    }
+
+    // ── Final gradient footer on last page ──
+    gradientRect(0,285,W,12);
+    setFont(8,'normal',C.white);
+    doc.text('Draft — for review',margin,292);
+
+    doc.save('Improved_BRD.pdf');
+
+  } catch(e){
+    console.error(e);
+    // Fallback to txt if PDF fails
+    const b=new Blob([genText],{type:'text/plain'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='Improved_BRD.txt';a.click();
+  } finally{
+    btn.textContent='⬇ Download PDF';
+    btn.disabled=false;
+  }
+}
+
+function resetAll(){
+  file=null;fileText='';evalText='';history=[];genText='';fi.value='';
+  document.getElementById('filePill').classList.remove('show');
+  document.getElementById('evalBtn').disabled=true;
+  document.getElementById('evalBtn').style.display='';
+  uz.style.display='';
+  hideErr();
+  document.getElementById('evalLoad').classList.remove('show');
+  document.getElementById('evalResult').style.display='none';
+  document.getElementById('msgs').innerHTML='';
+  document.getElementById('genLoad').classList.remove('show');
+  document.getElementById('genResult').style.display='none';
+  showPanel(1);
+}
+
+// MARKDOWN
+function md(s){
+  s=s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)*)/g,(_,h,rows)=>{
+      const ths=h.split('|').filter(c=>c.trim()).map(c=>`<th>${c.trim()}</th>`).join('');
+      const trs=rows.trim().split('\n').map(row=>{
+        const tds=row.split('|').slice(1,-1).map(c=>`<td>${c.trim()}</td>`).join('');
+        return `<tr>${tds}</tr>`;
+      }).join('');
+      return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    })
+    .replace(/^### (.+)$/gm,'<h3>$1</h3>').replace(/^#### (.+)$/gm,'<h4>$1</h4>')
+    .replace(/^## (.+)$/gm,'<h3>$1</h3>').replace(/^# (.+)$/gm,'<h3>$1</h3>')
+    .replace(/^&gt; (.+)$/gm,'<blockquote>$1</blockquote>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*(.+?)\*/g,'<em>$1</em>')
+    .replace(/^---$/gm,'<hr>').replace(/^\- (.+)$/gm,'<li>$1</li>')
+    .replace(/^\d+\. (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]+?<\/li>)/g,m=>`<ul>${m}</ul>`).replace(/\n\n/g,'</p><p>');
+  s=`<p>${s}</p>`;
+  ['h3','h4','table','ul','blockquote','hr'].forEach(t=>{
+    s=s.replace(new RegExp(`<p>(<${t}[^>]*>)`,'g'),'$1').replace(new RegExp(`(</${t}>)<\\/p>`,'g'),'$1');
+  });
+  return s.replace(/<p><\/p>/g,'');
+}
+</script>
+
+<footer>
+  <p>
+    <img src="data:image/png;base64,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" width="18" height="18" style="display:inline-block;vertical-align:middle;margin-right:7px;margin-bottom:2px;border-radius:4px;"/>
+    Powered by Claude AI
+  </p>
+</footer>
+
+</body>
+</html>
